@@ -5194,6 +5194,7 @@ export function mountGeminiBridgeOverlay({ transport, theme = "dark", shadowMode
     removingProjectConfirmId: null,
     removingProjectId: null,
 
+    preferredConnectionId: transport.preferredConnectionId ?? "",
     selectedConnectionId: "",
     selectedProjectId: "",
     policyDraft: null,
@@ -7245,7 +7246,8 @@ export function mountGeminiBridgeOverlay({ transport, theme = "dark", shadowMode
     if (dash.connections.length === 0) {
       state.selectedConnectionId = dash.enforcement === "active" ? "" : "preview";
     } else if (!dash.connections.some((c) => c.id === state.selectedConnectionId)) {
-      state.selectedConnectionId = dash.connections[0].id;
+      state.selectedConnectionId = dash.connections.find((c) => c.id === state.preferredConnectionId)?.id
+        ?? dash.connections[0].id;
     }
     if (dash.projects.length === 0) {
       state.selectedProjectId = "";
@@ -8772,6 +8774,8 @@ export function mountGeminiBridgeOverlay({ transport, theme = "dark", shadowMode
             }
             connSel.addEventListener("change", () => {
               state.selectedConnectionId = connSel.value;
+              state.preferredConnectionId = connSel.value;
+              transport.setPreferredConnectionId?.(connSel.value);
               syncPolicySelection(true);
               renderAll();
             });
